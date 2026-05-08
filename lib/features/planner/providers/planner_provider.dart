@@ -8,6 +8,7 @@ import '../../../core/models/models.dart';
 class PlannerProvider extends ChangeNotifier {
   FirebaseFirestore? _firestore;
   FirebaseAuth? _auth;
+  SharedPreferences? _prefs;
   List<Task> _tasks = [];
   UserStats _stats = UserStats();
 
@@ -87,17 +88,17 @@ class PlannerProvider extends ChangeNotifier {
       }
     } else {
       // Offline / Unauthenticated fallback
-      final prefs = await SharedPreferences.getInstance();
+      _prefs ??= await SharedPreferences.getInstance();
       final uid = user?.uid ?? 'anonymous';
 
-      final statsJson = prefs.getString('user_stats_$uid');
+      final statsJson = _prefs!.getString('user_stats_$uid');
       if (statsJson != null) {
         _stats = UserStats.fromJson(jsonDecode(statsJson));
       } else {
         _stats = UserStats(streak: 0, xp: 0, totalFocusMinutes: 0);
       }
 
-      final tasksJson = prefs.getStringList('user_tasks_$uid');
+      final tasksJson = _prefs!.getStringList('user_tasks_$uid');
       if (tasksJson != null) {
         _tasks = tasksJson.map((t) => Task.fromJson(jsonDecode(t))).toList();
       } else {
@@ -125,11 +126,11 @@ class PlannerProvider extends ChangeNotifier {
     final uid = user?.uid ?? 'anonymous';
     
     // Save Locally (Namespaced by user)
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user_stats_$uid', jsonEncode(_stats.toJson()));
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs!.setString('user_stats_$uid', jsonEncode(_stats.toJson()));
 
     final tasksJsonList = _tasks.map((t) => jsonEncode(t.toJson())).toList();
-    await prefs.setStringList('user_tasks_$uid', tasksJsonList);
+    await _prefs!.setStringList('user_tasks_$uid', tasksJsonList);
 
     // Sync with Firebase (if logged in)
     if (_auth != null && _firestore != null && user != null) {
