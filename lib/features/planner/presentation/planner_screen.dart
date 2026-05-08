@@ -190,6 +190,9 @@ class AddTaskSheet extends StatefulWidget {
 }
 
 class _AddTaskSheetState extends State<AddTaskSheet> {
+  static const double _minDuration = 10;
+  static const double _maxDuration = 120;
+
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _subjectController = TextEditingController();
@@ -278,9 +281,9 @@ class _AddTaskSheetState extends State<AddTaskSheet> {
             const SizedBox(height: 24),
           Text('Duration: $_duration minutes', style: Theme.of(context).textTheme.bodyLarge),
           Slider(
-            value: _duration.toDouble(),
-            min: 10,
-            max: 120,
+            value: _duration.toDouble().clamp(_minDuration, _maxDuration),
+            min: _minDuration,
+            max: _maxDuration,
             divisions: 11,
             label: '$_duration min',
             onChanged: (val) {
