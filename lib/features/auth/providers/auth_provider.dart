@@ -1,3 +1,5 @@
+import 'dart:math';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -61,7 +63,7 @@ class AuthProvider extends ChangeNotifier {
       // Fallback for Demo/Offline Mode
       debugPrint("Firebase not found. Logging in locally for demo.");
       _isAuthenticated = true;
-      _uid = "local_user";
+      _uid = _generateSecureLocalId();
       _userName = email.split('@').first;
       await _saveState();
       notifyListeners();
@@ -88,7 +90,7 @@ class AuthProvider extends ChangeNotifier {
     if (_firebaseAuth == null) {
       // Fallback for Demo
       _isAuthenticated = true;
-      _uid = "local_google_user";
+      _uid = _generateSecureLocalId();
       _userName = "Guest User";
       await _saveState();
       notifyListeners();
@@ -124,7 +126,7 @@ class AuthProvider extends ChangeNotifier {
     if (_firebaseAuth == null) {
       // Fallback for Demo
       _isAuthenticated = true;
-      _uid = "local_user";
+      _uid = _generateSecureLocalId();
       _userName = name;
       _isPremium = false;
       await _saveState();
@@ -169,5 +171,11 @@ class AuthProvider extends ChangeNotifier {
     _isPremium = true;
     await _saveState();
     notifyListeners();
+  }
+
+  String _generateSecureLocalId() {
+    final random = Random.secure();
+    final values = List<int>.generate(16, (i) => random.nextInt(256));
+    return 'local_${base64Url.encode(values)}';
   }
 }
