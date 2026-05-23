@@ -1,4 +1,4 @@
-package com.example.phokat_to_focus
+package com.phokat.to_focus
 
 import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
@@ -11,7 +11,7 @@ import android.net.Uri
 import android.widget.Toast
 
 class MainActivity: FlutterActivity() {
-    private val CHANNEL = "com.example.phokat_to_focus/strict_mode"
+    private val CHANNEL = "com.phokat.to_focus/strict_mode"
     private var isStrictModeActive = false
 
     override fun onPause() {
