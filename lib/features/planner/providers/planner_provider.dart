@@ -57,7 +57,7 @@ class PlannerProvider extends ChangeNotifier {
       _firestore = FirebaseFirestore.instance;
       _auth = FirebaseAuth.instance;
     } catch (_) {
-      debugPrint("Firebase not initialized yet. Planner using local storage only.");
+      // Firebase initialization is optional; fallback to local storage
     }
     _loadData();
   }
@@ -81,8 +81,7 @@ class PlannerProvider extends ChangeNotifier {
         } else {
           _tasks = [];
         }
-      } catch (e) {
-        debugPrint("Failed to load from Firebase: $e");
+      } catch (_) {
         _tasks = [];
         _stats = UserStats();
       }
@@ -147,8 +146,8 @@ class PlannerProvider extends ChangeNotifier {
           batch.set(docRef, task.toJson());
         }
         batch.commit();
-      } catch (e) {
-        debugPrint("Firebase sync failed (Likely not configured yet): $e");
+      } catch (_) {
+        // Firebase sync failed
       }
     }
   }

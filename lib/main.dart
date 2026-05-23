@@ -17,8 +17,8 @@ void main() async {
     // Attempt to initialize Firebase.
     // If the user hasn't added google-services.json yet, it will fail gracefully and the app will rely on local storage.
     await Firebase.initializeApp();
-  } catch (e) {
-    debugPrint('Firebase initialization failed: \$e. App will run in offline/local mode.');
+  } catch (_) {
+    // Firebase initialization failed. App will run in offline/local mode.
   }
 
   runApp(const PhokatToFocusApp());

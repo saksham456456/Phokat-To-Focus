@@ -18,7 +18,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _firebaseAuth = FirebaseAuth.instance;
     } catch (_) {
-      debugPrint("Firebase not initialized yet. Using local auth.");
+      // Firebase initialization optional
     }
     _loadState();
   }
@@ -61,7 +61,6 @@ class AuthProvider extends ChangeNotifier {
   Future<void> login(String email, String password) async {
     if (_firebaseAuth == null) {
       // Fallback for Demo/Offline Mode
-      debugPrint("Firebase not found. Logging in locally for demo.");
       _isAuthenticated = true;
       _uid = _generateSecureLocalId();
       _userName = email.split('@').first;
