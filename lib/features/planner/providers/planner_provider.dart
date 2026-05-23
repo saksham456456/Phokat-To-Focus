@@ -11,17 +11,32 @@ class PlannerProvider extends ChangeNotifier {
   SharedPreferences? _prefs;
   List<Task> _tasks = [];
   UserStats _stats = UserStats();
+  List<Task>? _todayTasksCache;
+  DateTime? _lastCacheDate;
 
   List<Task> get tasks => _tasks;
   UserStats get stats => _stats;
 
   List<Task> get todayTasks {
     final now = DateTime.now();
-    return _tasks.where((t) =>
+
+    // Return cache if it's still valid for the current day
+    if (_todayTasksCache != null &&
+        _lastCacheDate != null &&
+        _lastCacheDate!.year == now.year &&
+        _lastCacheDate!.month == now.month &&
+        _lastCacheDate!.day == now.day) {
+      return _todayTasksCache!;
+    }
+
+    _lastCacheDate = now;
+    _todayTasksCache = _tasks.where((t) =>
       t.scheduledTime.year == now.year &&
       t.scheduledTime.month == now.month &&
       t.scheduledTime.day == now.day
     ).toList()..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+
+    return _todayTasksCache!;
   }
 
   int get completedToday {
@@ -36,7 +51,7 @@ class PlannerProvider extends ChangeNotifier {
     final tasks = todayTasks;
     if (tasks.isEmpty) return false;
 
-    final completed = completedToday;
+    final completed = tasks.where((t) => t.isCompleted).length;
     final now = DateTime.now();
 
     // Rule: If it's past 4 PM, they have at least 2 tasks, and completed 0, they are procrastinating.
@@ -62,7 +77,13 @@ class PlannerProvider extends ChangeNotifier {
     _loadData();
   }
 
+  void _invalidateCache() {
+    _todayTasksCache = null;
+    _lastCacheDate = null;
+  }
+
   Future<void> _loadData() async {
+    _invalidateCache();
     final user = _auth?.currentUser;
 
     if (user != null && _firestore != null) {
@@ -113,6 +134,7 @@ class PlannerProvider extends ChangeNotifier {
   void clearData() {
     _tasks = [];
     _stats = UserStats();
+    _invalidateCache();
     notifyListeners();
   }
 
@@ -158,6 +180,7 @@ class PlannerProvider extends ChangeNotifier {
 
   void addTask(Task task) {
     _tasks.add(task);
+    _invalidateCache();
     _saveData();
     notifyListeners();
   }
@@ -167,6 +190,7 @@ class PlannerProvider extends ChangeNotifier {
     if (index >= 0) {
       final task = _tasks[index];
       _tasks[index] = task.copyWith(isCompleted: !task.isCompleted);
+      _invalidateCache();
 
       // Update XP
       if (_tasks[index].isCompleted) {
