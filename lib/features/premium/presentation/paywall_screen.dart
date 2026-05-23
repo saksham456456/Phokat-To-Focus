@@ -27,7 +27,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: const Text('Payment processing failed. Please try again later.'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: const Duration(seconds: 4),
           ),
